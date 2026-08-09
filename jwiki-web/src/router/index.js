@@ -101,7 +101,7 @@ router.beforeEach(async (to, from, next) => {
     return next('/')
   }
 
-  if (to.meta.roles && to.meta.roles.length > 0) {
+  if (to.meta.roles && to.meta.roles.length > 0 && userStore.role) {
     if (!to.meta.roles.includes(userStore.role)) {
       return next('/admin/articles')
     }

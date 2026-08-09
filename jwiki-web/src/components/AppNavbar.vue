@@ -5,9 +5,6 @@
         <PhHouse :size="16" weight="duotone" />
         <span>Home</span>
       </router-link>
-      <router-link to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
-        <PhPlus :size="14" class="mr-1" />New Article
-      </router-link>
     </div>
     <div class="flex items-center gap-3">
       <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors" @click="appStore.toggleTheme">

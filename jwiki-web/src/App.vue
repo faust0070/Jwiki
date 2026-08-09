@@ -1,9 +1,9 @@
 <template>
   <div :class="{ dark: isDark }">
     <div class="min-h-screen bg-canvas dark:bg-[#0f0f0f] text-text-primary dark:text-white/85 transition-colors duration-300">
-      <router-view v-slot="{ Component }">
+      <router-view v-slot="{ Component, route }">
         <transition name="page" mode="out-in">
-          <component :is="Component" />
+          <component :is="Component" :key="route.fullPath" />
         </transition>
       </router-view>
     </div>

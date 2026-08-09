@@ -22,7 +22,7 @@
             <PhMoon v-else :size="16" />
           </button>
           <template v-if="userStore.isLoggedIn">
-            <router-link to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
+            <router-link to="/admin/articles" class="btn-primary text-xs px-3 py-1.5">
               <PhPlus :size="14" class="mr-1" />New Article
             </router-link>
             <router-link to="/admin/articles" class="btn-secondary text-xs px-3 py-1.5">Dashboard</router-link>

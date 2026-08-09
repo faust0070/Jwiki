@@ -8,10 +8,14 @@ target/
 # IDE
 .idea/
 *.iml
+*.iws
+*.ipr
+out/
 .vscode/
 .settings/
 .project
 .classpath
+.factorypath
 
 # Node
 node_modules/
