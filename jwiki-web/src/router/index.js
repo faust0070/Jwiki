@@ -1,0 +1,108 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/stores/user'
+
+const routes = [
+  {
+    path: '/',
+    name: 'home',
+    component: () => import('@/views/home/HomeView.vue'),
+  },
+  {
+    path: '/login',
+    name: 'login',
+    component: () => import('@/views/user/Login.vue'),
+    meta: { guest: true },
+  },
+  {
+    path: '/register',
+    name: 'register',
+    component: () => import('@/views/user/Register.vue'),
+    meta: { guest: true },
+  },
+  {
+    path: '/article/:id',
+    name: 'articleDetail',
+    component: () => import('@/views/article/ArticleDetail.vue'),
+  },
+  {
+    path: '/admin',
+    component: () => import('@/views/layout/MainLayout.vue'),
+    meta: { requiresAuth: true },
+    redirect: '/admin/articles',
+    children: [
+      {
+        path: 'articles',
+        name: 'articleList',
+        component: () => import('@/views/article/ArticleList.vue'),
+        meta: { roles: ['EDITOR', 'ADMIN'] },
+      },
+      {
+        path: 'articles/new',
+        name: 'articleCreate',
+        component: () => import('@/views/article/ArticleEdit.vue'),
+        meta: { roles: ['EDITOR', 'ADMIN'] },
+      },
+      {
+        path: 'articles/:id/edit',
+        name: 'articleEdit',
+        component: () => import('@/views/article/ArticleEdit.vue'),
+        meta: { roles: ['EDITOR', 'ADMIN'] },
+      },
+      {
+        path: 'categories',
+        name: 'categoryManage',
+        component: () => import('@/views/category/CategoryManage.vue'),
+        meta: { roles: ['EDITOR', 'ADMIN'] },
+      },
+      {
+        path: 'users',
+        name: 'userManage',
+        component: () => import('@/views/user/UserManage.vue'),
+        meta: { roles: ['ADMIN'] },
+      },
+    ],
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'notFound',
+    component: () => import('@/views/error/NotFound.vue'),
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior() {
+    return { top: 0 }
+  },
+})
+
+router.beforeEach(async (to, from, next) => {
+  const userStore = useUserStore()
+
+  if (userStore.token && !userStore.userInfo) {
+    try {
+      await userStore.fetchUserInfo()
+    } catch {
+      userStore.logout()
+    }
+  }
+
+  if (to.meta.requiresAuth && !userStore.isLoggedIn) {
+    return next('/login')
+  }
+
+  if (to.meta.guest && userStore.isLoggedIn) {
+    return next('/')
+  }
+
+  if (to.meta.roles && to.meta.roles.length > 0) {
+    if (!to.meta.roles.includes(userStore.role)) {
+      return next('/admin/articles')
+    }
+  }
+
+  next()
+})
+
+export default router
