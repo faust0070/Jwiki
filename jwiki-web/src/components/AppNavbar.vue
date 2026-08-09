@@ -1,17 +1,25 @@
 <template>
   <header class="flex items-center justify-between h-14 px-6 bg-white dark:bg-[#1a1a1a] border-b border-border dark:border-white/10">
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-4">
       <router-link to="/" class="flex items-center gap-2 text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors">
         <PhHouse :size="16" weight="duotone" />
         <span>Home</span>
       </router-link>
+      <router-link v-if="canWrite" to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
+        <PhPlus :size="14" class="mr-1" />New Article
+      </router-link>
     </div>
     <div class="flex items-center gap-3">
-      <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors mr-1" @click="appStore.toggleTheme">
+      <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors" @click="appStore.toggleTheme">
         <PhSun v-if="appStore.theme === 'dark'" :size="16" />
         <PhMoon v-else :size="16" />
       </button>
-      <router-link to="/admin/profile" class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors">{{ userStore.userInfo?.nickname }}</router-link>
+      <router-link to="/admin/profile" class="flex items-center gap-2 text-sm group">
+        <div class="w-6 h-6 rounded-full bg-[#111] dark:bg-white flex items-center justify-center text-white dark:text-[#111] text-[10px] font-medium">
+          {{ userStore.userInfo?.nickname?.charAt(0)?.toUpperCase() || 'U' }}
+        </div>
+        <span class="text-muted dark:text-white/50 group-hover:text-text-primary dark:group-hover:text-white hidden sm:inline">{{ userStore.userInfo?.nickname }}</span>
+      </router-link>
       <span class="tag" :class="roleTagClass">{{ userStore.role }}</span>
       <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors" @click="handleLogout">Sign out</button>
     </div>
@@ -23,11 +31,13 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useAppStore } from '@/stores/app'
-import { PhHouse, PhSun, PhMoon } from '@phosphor-icons/vue'
+import { PhHouse, PhSun, PhMoon, PhPlus } from '@phosphor-icons/vue'
 
 const router = useRouter()
 const userStore = useUserStore()
 const appStore = useAppStore()
+
+const canWrite = computed(() => ['EDITOR', 'ADMIN'].includes(userStore.role))
 
 const roleTagClass = computed(() => {
   switch (userStore.role) {

@@ -22,8 +22,16 @@
             <PhMoon v-else :size="16" />
           </button>
           <template v-if="userStore.isLoggedIn">
+            <router-link v-if="canWrite" to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
+              <PhPlus :size="14" class="mr-1" />New Article
+            </router-link>
             <router-link to="/admin/articles" class="btn-secondary text-xs px-3 py-1.5">Dashboard</router-link>
-            <span class="text-sm text-muted dark:text-white/50">{{ userStore.userInfo?.nickname }}</span>
+            <router-link to="/admin/profile" class="flex items-center gap-2 text-sm hover:opacity-80 transition-opacity group">
+              <div class="w-7 h-7 rounded-full bg-[#111] dark:bg-white flex items-center justify-center text-white dark:text-[#111] text-xs font-medium">
+                {{ userStore.userInfo?.nickname?.charAt(0)?.toUpperCase() || 'U' }}
+              </div>
+              <span class="text-sm text-muted dark:text-white/50 group-hover:text-text-primary dark:group-hover:text-white hidden sm:inline">{{ userStore.userInfo?.nickname }}</span>
+            </router-link>
           </template>
           <template v-else>
             <router-link to="/login" class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white">Sign in</router-link>
@@ -80,16 +88,18 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { articleApi } from '@/api/article'
 import { categoryApi } from '@/api/category'
 import { useUserStore } from '@/stores/user'
 import { useAppStore } from '@/stores/app'
 import ArticleCard from '@/components/ArticleCard.vue'
-import { PhMagnifyingGlass, PhSun, PhMoon, PhFlame, PhClock } from '@phosphor-icons/vue'
+import { PhMagnifyingGlass, PhSun, PhMoon, PhFlame, PhClock, PhPlus } from '@phosphor-icons/vue'
 
 const userStore = useUserStore()
 const appStore = useAppStore()
+
+const canWrite = computed(() => ['EDITOR', 'ADMIN'].includes(userStore.role))
 
 const articles = ref([])
 const hotArticles = ref([])
