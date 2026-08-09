@@ -22,7 +22,7 @@
             <PhMoon v-else :size="16" />
           </button>
           <template v-if="userStore.isLoggedIn">
-            <router-link v-if="canWrite" to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
+            <router-link to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
               <PhPlus :size="14" class="mr-1" />New Article
             </router-link>
             <router-link to="/admin/articles" class="btn-secondary text-xs px-3 py-1.5">Dashboard</router-link>
@@ -88,7 +88,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { articleApi } from '@/api/article'
 import { categoryApi } from '@/api/category'
 import { useUserStore } from '@/stores/user'
@@ -98,8 +98,6 @@ import { PhMagnifyingGlass, PhSun, PhMoon, PhFlame, PhClock, PhPlus } from '@pho
 
 const userStore = useUserStore()
 const appStore = useAppStore()
-
-const canWrite = computed(() => ['EDITOR', 'ADMIN'].includes(userStore.role))
 
 const articles = ref([])
 const hotArticles = ref([])

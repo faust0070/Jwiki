@@ -5,7 +5,7 @@
         <PhHouse :size="16" weight="duotone" />
         <span>Home</span>
       </router-link>
-      <router-link v-if="canWrite" to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
+      <router-link to="/admin/articles/new" class="btn-primary text-xs px-3 py-1.5">
         <PhPlus :size="14" class="mr-1" />New Article
       </router-link>
     </div>
@@ -36,8 +36,6 @@ import { PhHouse, PhSun, PhMoon, PhPlus } from '@phosphor-icons/vue'
 const router = useRouter()
 const userStore = useUserStore()
 const appStore = useAppStore()
-
-const canWrite = computed(() => ['EDITOR', 'ADMIN'].includes(userStore.role))
 
 const roleTagClass = computed(() => {
   switch (userStore.role) {
