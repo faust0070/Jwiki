@@ -60,6 +60,11 @@ const routes = [
         component: () => import('@/views/user/UserManage.vue'),
         meta: { roles: ['ADMIN'] },
       },
+      {
+        path: 'profile',
+        name: 'profile',
+        component: () => import('@/views/user/ProfileView.vue'),
+      },
     ],
   },
   {

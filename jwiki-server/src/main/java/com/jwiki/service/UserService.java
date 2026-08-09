@@ -15,4 +15,8 @@ public interface UserService extends IService<User> {
     Page<User> pageQuery(int pageNum, int pageSize, String keyword);
 
     void updateUser(Long id, String nickname, String email, String role);
+
+    void updateProfile(Long id, String nickname, String email, String avatar);
+
+    void changePassword(Long id, String oldPassword, String newPassword);
 }

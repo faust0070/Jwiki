@@ -40,4 +40,26 @@ public class AuthController {
         }
         return Result.success(userService.getUserInfo(userId));
     }
+
+    @PutMapping("/profile")
+    public Result<?> updateProfile(@RequestBody User updateData) {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "Not logged in");
+        }
+        userService.updateProfile(userId, updateData.getNickname(), updateData.getEmail(), updateData.getAvatar());
+        return Result.success();
+    }
+
+    @PutMapping("/password")
+    public Result<?> changePassword(@RequestBody java.util.Map<String, String> body) {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            return Result.error(401, "Not logged in");
+        }
+        String oldPassword = body.get("oldPassword");
+        String newPassword = body.get("newPassword");
+        userService.changePassword(userId, oldPassword, newPassword);
+        return Result.success();
+    }
 }

@@ -1,7 +1,34 @@
 <template>
-  <router-view v-slot="{ Component }">
-    <transition name="page" mode="out-in">
-      <component :is="Component" />
-    </transition>
-  </router-view>
+  <div :class="{ dark: isDark }">
+    <div class="min-h-screen bg-canvas dark:bg-[#0f0f0f] text-text-primary dark:text-white/85 transition-colors duration-300">
+      <router-view v-slot="{ Component }">
+        <transition name="page" mode="out-in">
+          <component :is="Component" />
+        </transition>
+      </router-view>
+    </div>
+  </div>
 </template>
+
+<script setup>
+import { computed, onMounted } from 'vue'
+import { useAppStore } from '@/stores/app'
+
+const appStore = useAppStore()
+const isDark = computed(() => appStore.theme === 'dark')
+
+onMounted(() => {
+  appStore.initTheme()
+})
+</script>
+
+<style>
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 0.15s ease;
+}
+.page-enter-from,
+.page-leave-to {
+  opacity: 0;
+}
+</style>

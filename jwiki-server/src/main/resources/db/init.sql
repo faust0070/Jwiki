@@ -50,5 +50,19 @@ CREATE TABLE article (
     KEY idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE article_version (
+    id BIGINT NOT NULL AUTO_INCREMENT,
+    article_id BIGINT NOT NULL,
+    title VARCHAR(200) NOT NULL,
+    content LONGTEXT,
+    summary VARCHAR(500) DEFAULT NULL,
+    category_id BIGINT DEFAULT NULL,
+    editor_id BIGINT NOT NULL,
+    version_number INT NOT NULL DEFAULT 1,
+    create_time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_article_id (article_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO user (username, password, nickname, role) VALUES
 ('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', 'Admin', 'ADMIN');

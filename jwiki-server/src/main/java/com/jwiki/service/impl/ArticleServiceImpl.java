@@ -2,6 +2,7 @@ package com.jwiki.service.impl;
 
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.jwiki.dto.ArticleQueryDTO;
@@ -14,6 +15,7 @@ import com.jwiki.mapper.CategoryMapper;
 import com.jwiki.mapper.UserMapper;
 import com.jwiki.security.UserContext;
 import com.jwiki.service.ArticleService;
+import com.jwiki.service.ArticleVersionService;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -24,10 +26,13 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     private final CategoryMapper categoryMapper;
     private final UserMapper userMapper;
+    private final ArticleVersionService versionService;
 
-    public ArticleServiceImpl(CategoryMapper categoryMapper, UserMapper userMapper) {
+    public ArticleServiceImpl(CategoryMapper categoryMapper, UserMapper userMapper,
+                               ArticleVersionService versionService) {
         this.categoryMapper = categoryMapper;
         this.userMapper = userMapper;
+        this.versionService = versionService;
     }
 
     @Override
@@ -55,8 +60,10 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         if (article == null) {
             throw new RuntimeException("Article not found");
         }
+        this.update(new LambdaUpdateWrapper<Article>()
+                .setSql("view_count = view_count + 1")
+                .eq(Article::getId, id));
         article.setViewCount(article.getViewCount() + 1);
-        this.updateById(article);
         fillRef(article);
         return article;
     }
@@ -80,6 +87,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         if (article == null) {
             throw new RuntimeException("Article not found");
         }
+        versionService.saveVersion(id, UserContext.getUserId());
         article.setTitle(dto.getTitle());
         article.setContent(dto.getContent());
         article.setSummary(dto.getSummary());
@@ -93,6 +101,24 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     @Override
     public void deleteArticle(Long id) {
         this.removeById(id);
+    }
+
+    @Override
+    public java.util.List<Article> getHot(int limit) {
+        LambdaQueryWrapper<Article> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Article::getStatus, "PUBLISHED")
+                .orderByDesc(Article::getViewCount)
+                .last("LIMIT " + limit);
+        return this.list(wrapper);
+    }
+
+    @Override
+    public java.util.List<Article> getLatest(int limit) {
+        LambdaQueryWrapper<Article> wrapper = new LambdaQueryWrapper<>();
+        wrapper.eq(Article::getStatus, "PUBLISHED")
+                .orderByDesc(Article::getCreateTime)
+                .last("LIMIT " + limit);
+        return this.list(wrapper);
     }
 
     private void fillRef(Article article) {

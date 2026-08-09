@@ -1,43 +1,35 @@
 <template>
   <div>
     <div class="flex items-center justify-between mb-6">
-      <h2 class="text-2xl font-semibold tracking-tight">Categories</h2>
+      <h2 class="text-2xl font-semibold tracking-tight dark:text-white">Categories</h2>
       <button class="btn-primary" @click="openCreate(null)">New Category</button>
     </div>
 
-    <EmptyState
-      v-if="categories.length === 0"
-      title="No categories"
-      description="Create your first category."
-    />
+    <EmptyState v-if="categories.length === 0" title="No categories" description="Create your first category." />
 
-    <div v-else class="bg-white border border-border rounded-lg overflow-hidden">
+    <div v-else class="bg-white dark:bg-[#1a1a1a] border border-border dark:border-white/10 rounded-lg overflow-hidden">
       <table class="w-full">
         <thead>
-          <tr class="border-b border-border">
-            <th class="text-left text-xs font-medium text-muted uppercase tracking-wider px-5 py-3 w-12">#</th>
-            <th class="text-left text-xs font-medium text-muted uppercase tracking-wider px-5 py-3">Name</th>
-            <th class="text-left text-xs font-medium text-muted uppercase tracking-wider px-5 py-3">Sort</th>
-            <th class="text-left text-xs font-medium text-muted uppercase tracking-wider px-5 py-3">Created</th>
-            <th class="text-right text-xs font-medium text-muted uppercase tracking-wider px-5 py-3">Actions</th>
+          <tr class="border-b border-border dark:border-white/10">
+            <th class="text-left text-xs font-medium text-muted dark:text-white/40 uppercase tracking-wider px-5 py-3 w-12">#</th>
+            <th class="text-left text-xs font-medium text-muted dark:text-white/40 uppercase tracking-wider px-5 py-3">Name</th>
+            <th class="text-left text-xs font-medium text-muted dark:text-white/40 uppercase tracking-wider px-5 py-3">Sort</th>
+            <th class="text-left text-xs font-medium text-muted dark:text-white/40 uppercase tracking-wider px-5 py-3">Created</th>
+            <th class="text-right text-xs font-medium text-muted dark:text-white/40 uppercase tracking-wider px-5 py-3">Actions</th>
           </tr>
         </thead>
         <tbody>
           <template v-for="node in categories" :key="node.id">
-            <tr class="border-b border-border last:border-0 hover:bg-gray-50 transition-colors">
-              <td class="px-5 py-3 text-sm text-muted">{{ node.id }}</td>
-              <td class="px-5 py-3">
-                <span :style="{ paddingLeft: (node.depth || 0) * 20 + 'px' }" class="text-sm font-medium">
-                  {{ node.name }}
-                </span>
-              </td>
-              <td class="px-5 py-3 text-sm text-muted">{{ node.sortOrder }}</td>
-              <td class="px-5 py-3 text-sm text-muted">{{ formatDate(node.createTime) }}</td>
+            <tr class="border-b border-border dark:border-white/5 last:border-0 hover:bg-gray-50 dark:hover:bg-white/5 transition-colors">
+              <td class="px-5 py-3 text-sm text-muted dark:text-white/50">{{ node.id }}</td>
+              <td class="px-5 py-3"><span :style="{ paddingLeft: (node.depth || 0) * 20 + 'px' }" class="text-sm font-medium dark:text-white">{{ node.name }}</span></td>
+              <td class="px-5 py-3 text-sm text-muted dark:text-white/50">{{ node.sortOrder }}</td>
+              <td class="px-5 py-3 text-sm text-muted dark:text-white/50">{{ formatDate(node.createTime) }}</td>
               <td class="px-5 py-3 text-right">
                 <div class="flex items-center justify-end gap-2">
-                  <button class="text-sm text-muted hover:text-text-primary" @click="openCreate(node.id)">Add sub</button>
-                  <button class="text-sm text-muted hover:text-text-primary" @click="openEdit(node)">Edit</button>
-                  <button class="text-sm text-muted hover:text-red-600" @click="handleDelete(node)">Delete</button>
+                  <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white" @click="openCreate(node.id)">Add sub</button>
+                  <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white" @click="openEdit(node)">Edit</button>
+                  <button class="text-sm text-muted dark:text-white/50 hover:text-red-600 dark:hover:text-red-400" @click="handleDelete(node)">Delete</button>
                 </div>
               </td>
             </tr>
@@ -46,19 +38,12 @@
       </table>
     </div>
 
-    <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/20" @click.self="closeModal">
-      <div class="bg-white border border-border rounded-lg p-6 w-full max-w-sm">
-        <h3 class="text-lg font-semibold mb-4">{{ editingId ? 'Edit' : 'New' }} Category</h3>
-        <div class="mb-4">
-          <label class="label">Name</label>
-          <input v-model="modalForm.name" class="input-field" placeholder="Category name" />
-        </div>
-        <div class="mb-4">
-          <label class="label">Sort Order</label>
-          <input v-model.number="modalForm.sortOrder" type="number" class="input-field" />
-        </div>
-        <div class="mb-6">
-          <label class="label">Parent</label>
+    <div v-if="showModal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/20 dark:bg-black/50" @click.self="closeModal">
+      <div class="bg-white dark:bg-[#1a1a1a] border border-border dark:border-white/10 rounded-lg p-6 w-full max-w-sm">
+        <h3 class="text-lg font-semibold mb-4 dark:text-white">{{ editingId ? 'Edit' : 'New' }} Category</h3>
+        <div class="mb-4"><label class="label">Name</label><input v-model="modalForm.name" class="input-field" placeholder="Category name" /></div>
+        <div class="mb-4"><label class="label">Sort Order</label><input v-model.number="modalForm.sortOrder" type="number" class="input-field" /></div>
+        <div class="mb-6"><label class="label">Parent</label>
           <select v-model="modalForm.parentId" class="input-field">
             <option :value="0">None (root)</option>
             <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ '--'.repeat(cat.depth) }} {{ cat.name }}</option>
@@ -88,9 +73,7 @@ function flatten(tree, depth = 0) {
   const result = []
   for (const node of tree) {
     result.push({ ...node, depth })
-    if (node.children) {
-      result.push(...flatten(node.children, depth + 1))
-    }
+    if (node.children) { result.push(...flatten(node.children, depth + 1)) }
   }
   return result
 }
@@ -112,45 +95,25 @@ function openEdit(node) {
   showModal.value = true
 }
 
-function closeModal() {
-  showModal.value = false
-}
+function closeModal() { showModal.value = false }
 
 async function handleSave() {
-  if (!modalForm.value.name.trim()) {
-    alert('Name is required')
-    return
-  }
+  if (!modalForm.value.name.trim()) { alert('Name is required'); return }
   saving.value = true
   try {
-    if (editingId.value) {
-      await categoryApi.update(editingId.value, modalForm.value)
-    } else {
-      await categoryApi.create(modalForm.value)
-    }
+    if (editingId.value) { await categoryApi.update(editingId.value, modalForm.value) }
+    else { await categoryApi.create(modalForm.value) }
     closeModal()
     fetchCategories()
-  } catch (e) {
-    alert(e.message)
-  } finally {
-    saving.value = false
-  }
+  } catch (e) { alert(e.message) } finally { saving.value = false }
 }
 
 async function handleDelete(node) {
   if (!confirm(`Delete "${node.name}"?`)) return
-  try {
-    await categoryApi.delete(node.id)
-    fetchCategories()
-  } catch (e) {
-    alert(e.message)
-  }
+  try { await categoryApi.delete(node.id); fetchCategories() } catch (e) { alert(e.message) }
 }
 
-function formatDate(dateStr) {
-  if (!dateStr) return ''
-  return dateStr.substring(0, 10)
-}
+function formatDate(dateStr) { return dateStr ? dateStr.substring(0, 10) : '' }
 
 onMounted(fetchCategories)
 </script>

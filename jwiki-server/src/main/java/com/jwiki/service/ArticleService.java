@@ -17,4 +17,8 @@ public interface ArticleService extends IService<Article> {
     void updateArticle(Long id, ArticleSaveDTO dto);
 
     void deleteArticle(Long id);
+
+    java.util.List<Article> getHot(int limit);
+
+    java.util.List<Article> getLatest(int limit);
 }

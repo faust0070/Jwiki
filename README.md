@@ -1,17 +1,17 @@
 # JWIKI
+是一个用JDK8+Spring Boot + Vue3的wiki系统 
 
-A fullstack wiki system built with Spring Boot + Vue 3.
 
-## Tech Stack
+## 技术栈
 
-| Layer | Technology |
-|-------|-----------|
-| Backend | Spring Boot 2.7, JDK 8, MyBatis Plus 3.5, JWT |
-| Frontend | Vue 3, Vite 5, Tailwind CSS 3, Pinia |
-| Database | MySQL 8.0 |
-| Build | Maven, npm |
+| 项目    | 技术                                            |
+|-------|-----------------------------------------------|
+| 后端    | Spring Boot 2.7, JDK 8, MyBatis Plus 3.5, JWT |
+| 前端    | Vue 3, Vite 5, Tailwind CSS 3, Pinia          |
+| 数据库   | MySQL 8.0                                     |
+| Build | Maven, npm                                    |
 
-## Project Structure
+## 项目目录
 
 ```
 JWIKI/
@@ -39,7 +39,7 @@ JWIKI/
 └── .gitignore
 ```
 
-## API Overview
+## API 总览
 
 | Method | Endpoint | Role |
 |--------|----------|------|
@@ -59,59 +59,58 @@ JWIKI/
 | GET | `/api/users` | ADMIN |
 | PUT | `/api/users/{id}` | ADMIN |
 
-## Roles
+## 角色与权限
 
-| Role | Permissions |
-|------|------------|
-| READER | View articles, categories |
+| 角色     | 权限                               |
+|--------|----------------------------------|
+| READER | View articles, categories        |
 | EDITOR | CRUD articles, manage categories |
-| ADMIN | Full access + user management |
+| ADMIN  | Full access + user management    |
 
-## Quick Start
+## 快速开始
 
-### Prerequisites
+### 前置环境
 
 - JDK 8
 - Maven 3.6+
 - Node.js 18+
 - MySQL 8.0
 
-### Database
+### 数据库
 
 ```bash
 mysql -u root -p < jwiki-server/src/main/resources/db/init.sql
 ```
 
-### Backend
+### 后端
 
 ```bash
 cd jwiki-server
-# Edit src/main/resources/application.yml with your MySQL credentials
 mvn spring-boot:run
-# Runs on http://localhost:8080
+# 默认跑在http://localhost:8080
 ```
 
-### Frontend
+### 前端
 
 ```bash
 cd jwiki-web
 npm install
 npm run dev
-# Runs on http://localhost:3000
+# 默认跑在http://localhost:3000
 ```
 
-### Default Admin
+### 默认管理员账户
 
 ```
 Username: admin
 Password: admin123
 ```
 
-## Features
+## 特性
 
 - JWT stateless authentication
 - Role-based access control (ADMIN / EDITOR / READER)
-- Logical delete (is_delete)
+- 逻辑删除 (is_delete)
 - Tree category management
 - Markdown editor with live preview
 - Full-text article search

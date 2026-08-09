@@ -1,5 +1,5 @@
 <template>
-  <div class="flex h-screen bg-canvas">
+  <div class="flex h-screen bg-canvas dark:bg-[#0f0f0f]">
     <AppSidebar />
     <div class="flex-1 flex flex-col min-w-0">
       <AppNavbar />

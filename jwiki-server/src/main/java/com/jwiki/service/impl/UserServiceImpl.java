@@ -92,4 +92,38 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
         this.updateById(user);
     }
+
+    @Override
+    public void updateProfile(Long id, String nickname, String email, String avatar) {
+        User user = this.getById(id);
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
+        if (StrUtil.isNotBlank(nickname)) {
+            user.setNickname(nickname);
+        }
+        if (email != null) {
+            user.setEmail(email);
+        }
+        if (avatar != null) {
+            user.setAvatar(avatar);
+        }
+        this.updateById(user);
+    }
+
+    @Override
+    public void changePassword(Long id, String oldPassword, String newPassword) {
+        User user = this.getById(id);
+        if (user == null) {
+            throw new RuntimeException("User not found");
+        }
+        if (StrUtil.isBlank(oldPassword) || StrUtil.isBlank(newPassword)) {
+            throw new RuntimeException("Password is required");
+        }
+        if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
+            throw new RuntimeException("Old password is incorrect");
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
+        this.updateById(user);
+    }
 }
