@@ -31,5 +31,6 @@ mybatis-plus:
       logic-not-delete-value: 0
 
 jwt:
-  secret: jwiki_2024_secret_key_k8s2m9x5p3q7w1
-  expiration: 86400000
+  secret: ${JWT_SECRET:}
+  expiration: 900000
+  refresh-expiration: 604800000

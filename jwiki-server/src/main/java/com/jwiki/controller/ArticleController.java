@@ -66,7 +66,7 @@ public class ArticleController {
     }
 
     @DeleteMapping("/{id}")
-    @RequireRole("ADMIN")
+    @RequireRole({"ADMIN", "EDITOR"})
     public Result<?> delete(@PathVariable Long id) {
         articleService.deleteArticle(id);
         return Result.success();

@@ -6,4 +6,6 @@ export const authApi = {
   getInfo() { return request.get('/auth/info') },
   updateProfile(data) { return request.put('/auth/profile', data) },
   changePassword(data) { return request.put('/auth/password', data) },
+  logout() { return request.post('/auth/logout') },
+  refresh(data) { return request.post('/auth/refresh', data) },
 }

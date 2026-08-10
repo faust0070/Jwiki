@@ -106,9 +106,11 @@ import EmptyState from '@/components/EmptyState.vue'
 import { PhClockCounterClockwise } from '@phosphor-icons/vue'
 import { useI18n } from 'vue-i18n'
 import { useNotifyStore } from '@/stores/notification'
+import { useUserStore } from '@/stores/user'
 
 const { t } = useI18n()
 const notify = useNotifyStore()
+const userStore = useUserStore()
 
 const route = useRoute()
 const router = useRouter()
@@ -134,7 +136,18 @@ function flattenCategories(tree, depth = 0) { const result = []; for (const node
 
 async function fetchCategories() { const res = await categoryApi.getTree(); flatCategories.value = flattenCategories(res.data || []) }
 
-async function fetchArticle() { if (!isEdit.value) return; const res = await articleApi.getById(route.params.id); const a = res.data; form.value = { title: a.title || '', content: a.content || '', summary: a.summary || '', categoryId: a.categoryId || null, status: a.status || 'DRAFT' } }
+async function fetchArticle() {
+  if (!isEdit.value) return
+  const res = await articleApi.getById(route.params.id)
+  const a = res.data
+  const role = userStore.role
+  if (role !== 'ADMIN' && a.authorId !== userStore.userInfo?.id) {
+    notify.error("Cannot edit other's article")
+    router.push('/admin/articles')
+    return
+  }
+  form.value = { title: a.title || '', content: a.content || '', summary: a.summary || '', categoryId: a.categoryId || null, status: a.status || 'DRAFT' }
+}
 
 function insertAtCursor(startTag, endTag) { const el = editorRef.value; if (!el) return; const start = el.selectionStart; const end = el.selectionEnd; const sel = form.value.content.substring(start, end); form.value.content = form.value.content.substring(0, start) + startTag + sel + endTag + form.value.content.substring(end); setTimeout(() => { el.focus(); el.setSelectionRange(start + startTag.length, start + startTag.length + sel.length) }, 0) }
 

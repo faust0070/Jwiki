@@ -30,10 +30,11 @@
 
 <script setup>
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 
 const router = useRouter()
+const route = useRoute()
 const userStore = useUserStore()
 
 const form = ref({ username: '', password: '' })
@@ -46,8 +47,15 @@ async function handleLogin() {
   loading.value = true
   try {
     await userStore.login(form.value.username, form.value.password)
-    await userStore.fetchUserInfo()
-    router.push('/')
+    try {
+      await userStore.fetchUserInfo()
+    } catch {
+      userStore.logout()
+      error.value = 'Failed to load user info, please try again'
+      return
+    }
+    const redirect = route.query.redirect
+    router.push(redirect || '/')
   } catch (e) { error.value = e.message } finally { loading.value = false }
 }
 </script>

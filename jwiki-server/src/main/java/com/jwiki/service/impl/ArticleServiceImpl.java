@@ -93,6 +93,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         if (article == null) {
             throw new BusinessException("Article not found");
         }
+        checkArticleOwnership(article);
         versionService.saveVersion(id, UserContext.getUserId());
         article.setTitle(dto.getTitle());
         article.setContent(dto.getContent());
@@ -106,6 +107,11 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     public void deleteArticle(Long id) {
+        Article article = this.getById(id);
+        if (article == null) {
+            throw new BusinessException("Article not found");
+        }
+        checkArticleOwnership(article);
         this.removeById(id);
     }
 
@@ -125,6 +131,17 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                 .orderByDesc(Article::getCreateTime)
                 .last("LIMIT " + limit);
         return this.list(wrapper);
+    }
+
+    private void checkArticleOwnership(Article article) {
+        String role = UserContext.getRole();
+        if ("ADMIN".equals(role)) return;
+        if (!"EDITOR".equals(role)) {
+            throw BusinessException.forbidden("Permission denied");
+        }
+        if (!article.getAuthorId().equals(UserContext.getUserId())) {
+            throw BusinessException.forbidden("Cannot modify other's article");
+        }
     }
 
     private void fillRef(Article article) {

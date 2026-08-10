@@ -19,6 +19,8 @@ public class User {
     private String avatar;
     private String role;
     private Integer status;
+    private Integer tokenVersion;
+    private String refreshToken;
 
     @TableLogic
     private Integer isDelete;

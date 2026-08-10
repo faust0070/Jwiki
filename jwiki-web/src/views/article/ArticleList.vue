@@ -41,10 +41,11 @@
             <td class="px-5 py-3 text-sm text-muted dark:text-white/50">{{ article.viewCount }}</td>
             <td class="px-5 py-3 text-sm text-muted dark:text-white/50">{{ formatDate(article.createTime) }}</td>
             <td class="px-5 py-3 text-right">
-              <div class="flex items-center justify-end gap-2">
+              <div v-if="canModify(article)" class="flex items-center justify-end gap-2">
                 <router-link :to="`/admin/articles/${article.id}/edit`" class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white">{{ $t('common.edit') }}</router-link>
                 <button class="text-sm text-muted dark:text-white/50 hover:text-red-600 dark:hover:text-red-400" @click="handleDelete(article)">{{ $t('common.delete') }}</button>
               </div>
+              <span v-else class="text-xs text-muted dark:text-white/30">—</span>
             </td>
           </tr>
         </tbody>
@@ -67,6 +68,7 @@ import { articleApi } from '@/api/article'
 import EmptyState from '@/components/EmptyState.vue'
 import { PhMagnifyingGlass } from '@phosphor-icons/vue'
 import { useNotifyStore } from '@/stores/notification'
+import { useUserStore } from '@/stores/user'
 
 const articles = ref([])
 const keyword = ref('')
@@ -77,6 +79,11 @@ const total = ref(0)
 const loading = ref(false)
 
 const notify = useNotifyStore()
+const userStore = useUserStore()
+
+function canModify(article) {
+  return userStore.role === 'ADMIN' || article.authorId === userStore.userInfo?.id
+}
 
 async function fetchArticles() {
   loading.value = true

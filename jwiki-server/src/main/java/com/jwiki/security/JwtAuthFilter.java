@@ -1,7 +1,13 @@
 package com.jwiki.security;
 
 import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.jwiki.entity.User;
+import com.jwiki.mapper.UserMapper;
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.MalformedJwtException;
+import io.jsonwebtoken.UnsupportedJwtException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -17,9 +23,11 @@ import java.io.IOException;
 public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtUtils jwtUtils;
+    private final UserMapper userMapper;
 
-    public JwtAuthFilter(JwtUtils jwtUtils) {
+    public JwtAuthFilter(JwtUtils jwtUtils, UserMapper userMapper) {
         this.jwtUtils = jwtUtils;
+        this.userMapper = userMapper;
     }
 
     @Override
@@ -29,17 +37,27 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         if (StrUtil.isNotBlank(token) && token.startsWith("Bearer ")) {
             token = token.substring(7);
             try {
-                if (!jwtUtils.isTokenExpired(token)) {
-                    Claims claims = jwtUtils.parseToken(token);
-                    Object userIdObj = claims.get("userId");
-                    if (userIdObj instanceof Number) {
-                        UserContext.setUserId(((Number) userIdObj).longValue());
+                Claims claims = jwtUtils.parseToken(token);
+                Object userIdObj = claims.get("userId");
+                if (userIdObj instanceof Number) {
+                    Long userId = ((Number) userIdObj).longValue();
+                    User user = userMapper.selectById(userId);
+                    if (user != null && user.getStatus() != null && user.getStatus() == 1
+                            && user.getIsDelete() != null && user.getIsDelete() == 0) {
+                        int tokenVersion = user.getTokenVersion() != null ? user.getTokenVersion() : 0;
+                        Object tv = claims.get("tv");
+                        int tokenTv = tv instanceof Number ? ((Number) tv).intValue() : 0;
+                        if (tokenTv == tokenVersion) {
+                            UserContext.setUserId(userId);
+                            UserContext.setUsername(user.getUsername());
+                            UserContext.setRole(user.getRole());
+                        }
                     }
-                    UserContext.setUsername(claims.get("username", String.class));
-                    UserContext.setRole(claims.get("role", String.class));
                 }
+            } catch (ExpiredJwtException e) {
+                log.warn("JWT expired: {}", e.getMessage());
             } catch (Exception e) {
-                log.warn("JWT parse failed: {}", e.getMessage());
+                log.warn("JWT invalid: {}", e.getMessage());
             }
         }
         try {

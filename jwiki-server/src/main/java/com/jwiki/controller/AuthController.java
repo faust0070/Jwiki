@@ -1,8 +1,11 @@
 package com.jwiki.controller;
 
 import com.jwiki.common.Result;
+import com.jwiki.dto.ChangePasswordDTO;
 import com.jwiki.dto.LoginDTO;
 import com.jwiki.dto.RegisterDTO;
+import com.jwiki.dto.TokenDTO;
+import com.jwiki.dto.UserVO;
 import com.jwiki.entity.User;
 import com.jwiki.security.UserContext;
 import com.jwiki.service.UserService;
@@ -21,9 +24,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public Result<String> login(@Valid @RequestBody LoginDTO dto) {
-        String token = userService.login(dto.getUsername(), dto.getPassword());
-        return Result.success(token);
+    public Result<TokenDTO> login(@Valid @RequestBody LoginDTO dto) {
+        return Result.success(userService.login(dto.getUsername(), dto.getPassword()));
     }
 
     @PostMapping("/register")
@@ -33,7 +35,7 @@ public class AuthController {
     }
 
     @GetMapping("/info")
-    public Result<User> info() {
+    public Result<UserVO> info() {
         Long userId = UserContext.getUserId();
         if (userId == null) {
             return Result.error(401, "Not logged in");
@@ -52,14 +54,27 @@ public class AuthController {
     }
 
     @PutMapping("/password")
-    public Result<?> changePassword(@RequestBody java.util.Map<String, String> body) {
+    public Result<?> changePassword(@Valid @RequestBody ChangePasswordDTO dto) {
         Long userId = UserContext.getUserId();
         if (userId == null) {
             return Result.error(401, "Not logged in");
         }
-        String oldPassword = body.get("oldPassword");
-        String newPassword = body.get("newPassword");
-        userService.changePassword(userId, oldPassword, newPassword);
+        userService.changePassword(userId, dto.getOldPassword(), dto.getNewPassword());
         return Result.success();
+    }
+
+    @PostMapping("/logout")
+    public Result<?> logout() {
+        Long userId = UserContext.getUserId();
+        if (userId != null) {
+            userService.logout(userId);
+        }
+        return Result.success();
+    }
+
+    @PostMapping("/refresh")
+    public Result<TokenDTO> refresh(@RequestBody java.util.Map<String, String> body) {
+        String refreshToken = body.get("refreshToken");
+        return Result.success(userService.refreshToken(refreshToken));
     }
 }

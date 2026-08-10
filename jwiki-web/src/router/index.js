@@ -94,15 +94,15 @@ router.beforeEach(async (to, from, next) => {
   }
 
   if (to.meta.requiresAuth && !userStore.isLoggedIn) {
-    return next('/login')
+    return next({ path: '/login', query: { redirect: to.fullPath } })
   }
 
   if (to.meta.guest && userStore.isLoggedIn) {
     return next('/')
   }
 
-  if (to.meta.roles && to.meta.roles.length > 0 && userStore.role) {
-    if (!to.meta.roles.includes(userStore.role)) {
+  if (to.meta.roles && to.meta.roles.length > 0) {
+    if (!userStore.role || !to.meta.roles.includes(userStore.role)) {
       return next('/')
     }
   }

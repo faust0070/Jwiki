@@ -5,6 +5,7 @@
 <script setup>
 import { computed } from 'vue'
 import { marked } from 'marked'
+import DOMPurify from 'dompurify'
 
 const props = defineProps({
   content: { type: String, default: '' }
@@ -12,6 +13,7 @@ const props = defineProps({
 
 const renderedHtml = computed(() => {
   if (!props.content) return ''
-  return marked(props.content)
+  const rawHtml = marked(props.content)
+  return DOMPurify.sanitize(rawHtml)
 })
 </script>

@@ -45,7 +45,7 @@ public class UserController {
             return Result.error("User not found");
         }
         user.setStatus(user.getStatus() == 1 ? 0 : 1);
-        userService.updateById(user);
+        userService.toggleStatus(user);
         return Result.success();
     }
 }
