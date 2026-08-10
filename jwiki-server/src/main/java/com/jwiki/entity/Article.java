@@ -34,4 +34,7 @@ public class Article {
 
     @TableField(exist = false)
     private String authorName;
+
+    @TableField(exist = false)
+    private java.util.List<Tag> tags;
 }

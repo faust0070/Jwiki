@@ -6,15 +6,12 @@
       <main class="flex-1 overflow-auto">
         <div class="max-w-6xl mx-auto px-6 py-16">
           <div class="flex items-center gap-4 mb-8" v-if="categories.length">
-            <button
+            <router-link
               v-for="cat in categories"
               :key="cat.id"
-              @click="selectedCategory = selectedCategory === cat.id ? null : cat.id"
-              class="text-sm px-3 py-1 rounded-md transition-colors"
-              :class="selectedCategory === cat.id
-                ? 'bg-[#111] dark:bg-white text-white dark:text-[#111]'
-                : 'text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5'"
-            >{{ cat.name }}</button>
+              :to="`/category/${cat.id}`"
+              class="text-sm px-3 py-1 rounded-md transition-colors text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white hover:bg-gray-50 dark:hover:bg-white/5"
+            >{{ cat.name }}</router-link>
           </div>
 
           <div class="text-center mb-16">
@@ -80,7 +77,6 @@ const articles = ref([])
 const hotArticles = ref([])
 const categories = ref([])
 const keyword = ref('')
-const selectedCategory = ref(null)
 const pageNum = ref(1)
 const pageSize = ref(9)
 const total = ref(0)
@@ -89,7 +85,7 @@ const loading = ref(false)
 async function fetchArticles() {
   loading.value = true
   try {
-    const res = await articleApi.getList({ keyword: keyword.value || undefined, categoryId: selectedCategory.value || undefined, pageNum: pageNum.value, pageSize: pageSize.value, status: 'PUBLISHED' })
+    const res = await articleApi.getList({ keyword: keyword.value || undefined, pageNum: pageNum.value, pageSize: pageSize.value, status: 'PUBLISHED' })
     articles.value = res.data.records || []
     total.value = res.data.total || 0
   } finally { loading.value = false }
@@ -114,8 +110,14 @@ function flatten(tree) {
   return result
 }
 
-function search() { pageNum.value = 1; fetchArticles() }
-function changePage(n) { pageNum.value = n; fetchArticles() }
+function search() { 
+  pageNum.value = 1
+  fetchArticles()
+}
+function changePage(n) { 
+  pageNum.value = n
+  fetchArticles()
+}
 
 onMounted(async () => {
   if (userStore.token && !userStore.userInfo) {

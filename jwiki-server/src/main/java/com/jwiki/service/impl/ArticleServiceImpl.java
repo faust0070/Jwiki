@@ -17,6 +17,7 @@ import com.jwiki.security.UserContext;
 import com.jwiki.common.BusinessException;
 import com.jwiki.service.ArticleService;
 import com.jwiki.service.ArticleVersionService;
+import com.jwiki.service.TagService;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -28,12 +29,14 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     private final CategoryMapper categoryMapper;
     private final UserMapper userMapper;
     private final ArticleVersionService versionService;
+    private final TagService tagService;
 
     public ArticleServiceImpl(CategoryMapper categoryMapper, UserMapper userMapper,
-                               ArticleVersionService versionService) {
+                               ArticleVersionService versionService, TagService tagService) {
         this.categoryMapper = categoryMapper;
         this.userMapper = userMapper;
         this.versionService = versionService;
+        this.tagService = tagService;
     }
 
     @Override
@@ -66,6 +69,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
                 .eq(Article::getId, id));
         article.setViewCount(article.getViewCount() + 1);
         fillRef(article);
+        article.setTags(tagService.getTagsByArticleId(id));
         return article;
     }
 
@@ -85,6 +89,9 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         article.setViewCount(0);
         article.setIsDelete(0);
         this.save(article);
+        if (dto.getTagIds() != null && !dto.getTagIds().isEmpty()) {
+            tagService.saveArticleTags(article.getId(), dto.getTagIds());
+        }
     }
 
     @Override
@@ -103,6 +110,10 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             article.setStatus(dto.getStatus());
         }
         this.updateById(article);
+        tagService.deleteArticleTags(id);
+        if (dto.getTagIds() != null && !dto.getTagIds().isEmpty()) {
+            tagService.saveArticleTags(id, dto.getTagIds());
+        }
     }
 
     @Override
@@ -112,6 +123,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
             throw new BusinessException("Article not found");
         }
         checkArticleOwnership(article);
+        tagService.deleteArticleTags(id);
         this.removeById(id);
     }
 
@@ -168,6 +180,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         for (Article article : articles) {
             article.setCategoryName(categoryMap.get(article.getCategoryId()));
             article.setAuthorName(userMap.get(article.getAuthorId()));
+            article.setTags(tagService.getTagsByArticleId(article.getId()));
         }
     }
 }

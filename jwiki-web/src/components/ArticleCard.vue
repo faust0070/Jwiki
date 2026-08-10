@@ -15,14 +15,28 @@
         <span>{{ formatDate(article.createTime) }}</span>
       </div>
       <div class="flex items-center gap-2">
-        <span v-if="article.categoryName" class="text-xs px-2 py-0.5 bg-gray-100 dark:bg-white/10 rounded-full text-muted dark:text-white/50">
+        <router-link 
+          v-if="article.categoryName" 
+          :to="`/category/${article.categoryId}`"
+          class="text-xs px-2 py-0.5 bg-gray-100 dark:bg-white/10 rounded-full text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white"
+          @click.stop
+        >
           {{ article.categoryName }}
-        </span>
+        </router-link>
         <span class="flex items-center gap-1 text-xs text-muted dark:text-white/50">
           <PhEye :size="14" />
           {{ article.viewCount }}
         </span>
       </div>
+    </div>
+    <div v-if="article.tags && article.tags.length" class="flex flex-wrap gap-1.5 mt-3">
+      <span 
+        v-for="tag in article.tags.slice(0, 3)" 
+        :key="tag.id"
+        class="text-xs px-2 py-0.5 border border-border dark:border-white/10 rounded-full text-muted dark:text-white/50"
+      >
+        {{ tag.name }}
+      </span>
     </div>
   </router-link>
 </template>

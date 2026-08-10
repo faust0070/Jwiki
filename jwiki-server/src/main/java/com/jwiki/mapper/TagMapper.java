@@ -1,0 +1,18 @@
+package com.jwiki.mapper;
+
+import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.jwiki.entity.Tag;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Select;
+
+import java.util.List;
+
+@Mapper
+public interface TagMapper extends BaseMapper<Tag> {
+
+    @Select("SELECT t.*, COUNT(at.article_id) as article_count FROM tag t " +
+            "LEFT JOIN article_tag at ON t.id = at.tag_id " +
+            "LEFT JOIN article a ON at.article_id = a.id AND a.is_delete = 0 AND a.status = 'PUBLISHED' " +
+            "WHERE t.is_delete = 0 GROUP BY t.id ORDER BY article_count DESC")
+    List<Tag> selectAllWithCount();
+}

@@ -24,6 +24,9 @@
             <option value="PUBLISHED">{{ $t('article.published') }}</option>
           </select>
         </div>
+        <div>
+          <TagSelector v-model="form.tagIds" />
+        </div>
       </div>
       <div class="mb-4">
         <label class="label">{{ $t('article.summary') }}</label>
@@ -66,6 +69,11 @@
         <PhClockCounterClockwise :size="16" class="mr-1" />
         {{ showVersions ? $t('article.hideHistory') : $t('article.versionHistory') }} ({{ versions.length }})
       </button>
+      <div class="flex-1" />
+      <div v-if="hasDraft" class="flex items-center gap-2 text-sm text-muted dark:text-white/50">
+        <span>Draft saved {{ formatTime(lastSaved) }}</span>
+        <button v-if="!isEdit" class="text-xs text-[#956400] dark:text-[#F5D33B] hover:underline" @click="restoreDraft">Restore</button>
+      </div>
     </div>
 
     <div v-if="showVersions && versions.length" class="mt-6 bg-white dark:bg-[#1a1a1a] border border-border dark:border-white/10 rounded-lg p-5">
@@ -100,13 +108,16 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { articleApi } from '@/api/article'
 import { categoryApi } from '@/api/category'
+import { tagApi } from '@/api/tag'
 import { uploadApi } from '@/api/upload'
 import MarkdownRenderer from '@/components/MarkdownRenderer.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import TagSelector from '@/components/TagSelector.vue'
 import { PhClockCounterClockwise } from '@phosphor-icons/vue'
 import { useI18n } from 'vue-i18n'
 import { useNotifyStore } from '@/stores/notification'
 import { useUserStore } from '@/stores/user'
+import { useAutoSave } from '@/composables/useAutoSave'
 
 const { t } = useI18n()
 const notify = useNotifyStore()
@@ -117,7 +128,7 @@ const router = useRouter()
 
 const isEdit = computed(() => !!route.params.id)
 
-const form = ref({ title: '', content: '', summary: '', categoryId: null, status: 'DRAFT' })
+const form = ref({ title: '', content: '', summary: '', categoryId: null, status: 'DRAFT', tagIds: [] })
 const flatCategories = ref([])
 const saving = ref(false)
 const uploading = ref(false)
@@ -129,6 +140,27 @@ const showVersions = ref(false)
 const versions = ref([])
 const previewContent = ref(null)
 const previewVersionNum = ref(0)
+
+// Auto-save draft
+const { hasDraft, lastSaved, restoreDraft: restoreDraftFromStorage, clearDraft } = useAutoSave(form, () => route.params.id)
+
+function restoreDraft() {
+  restoreDraftFromStorage()
+  notify.success('Draft restored')
+}
+
+function formatTime(date) {
+  if (!date) return ''
+  const now = new Date()
+  const diff = now - date
+  const minutes = Math.floor(diff / 60000)
+  const hours = Math.floor(diff / 3600000)
+  
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes}m ago`
+  if (hours < 24) return `${hours}h ago`
+  return date.toLocaleDateString()
+}
 
 async function fetchVersions() { if (!isEdit.value) return; try { const res = await articleApi.getVersions(route.params.id); versions.value = res.data || [] } catch { versions.value = [] } }
 
@@ -146,7 +178,14 @@ async function fetchArticle() {
     router.push('/admin/articles')
     return
   }
-  form.value = { title: a.title || '', content: a.content || '', summary: a.summary || '', categoryId: a.categoryId || null, status: a.status || 'DRAFT' }
+  form.value = { 
+    title: a.title || '', 
+    content: a.content || '', 
+    summary: a.summary || '', 
+    categoryId: a.categoryId || null, 
+    status: a.status || 'DRAFT',
+    tagIds: a.tags ? a.tags.map(t => t.id) : []
+  }
 }
 
 function insertAtCursor(startTag, endTag) { const el = editorRef.value; if (!el) return; const start = el.selectionStart; const end = el.selectionEnd; const sel = form.value.content.substring(start, end); form.value.content = form.value.content.substring(0, start) + startTag + sel + endTag + form.value.content.substring(end); setTimeout(() => { el.focus(); el.setSelectionRange(start + startTag.length, start + startTag.length + sel.length) }, 0) }
@@ -166,11 +205,32 @@ function handleDrop(e) { isDragOver.value = false; const file = e.dataTransfer?.
 
 function previewVersion(v) { previewContent.value = v.content || ''; previewVersionNum.value = v.versionNumber }
 
-async function handleRollback(v) { if (!confirm(`Rollback to version ${v.versionNumber}?`)) return; try { await articleApi.rollback(route.params.id, v.id); await fetchVersions(); const res = await articleApi.getById(route.params.id); const a = res.data; form.value = { title: a.title || '', content: a.content || '', summary: a.summary || '', categoryId: a.categoryId || null, status: a.status || 'DRAFT' }; showVersions.value = false; previewContent.value = null } catch (e) { alert(e.message) } }
+async function handleRollback(v) { if (!confirm(`Rollback to version ${v.versionNumber}?`)) return; try { await articleApi.rollback(route.params.id, v.id); await fetchVersions(); const res = await articleApi.getById(route.params.id); const a = res.data; form.value = { title: a.title || '', content: a.content || '', summary: a.summary || '', categoryId: a.categoryId || null, status: a.status || 'DRAFT', tagIds: a.tags ? a.tags.map(t => t.id) : [] }; showVersions.value = false; previewContent.value = null } catch (e) { alert(e.message) } }
 
 function formatDateTime(dateStr) { return dateStr ? dateStr.substring(0, 16).replace('T', ' ') : '' }
 
-async function handleSave() { if (!form.value.title.trim()) { notify.warn(t('article.titleRequired')); return }; saving.value = true; try { if (isEdit.value) { await articleApi.update(route.params.id, form.value); notify.success('Article updated') } else { await articleApi.create(form.value); notify.success('Article created') }; router.push('/admin/articles') } catch (e) { notify.error(e.message) } finally { saving.value = false } }
+async function handleSave() {
+  if (!form.value.title.trim()) {
+    notify.warn(t('article.titleRequired'))
+    return
+  }
+  saving.value = true
+  try {
+    if (isEdit.value) {
+      await articleApi.update(route.params.id, form.value)
+      notify.success('Article updated')
+    } else {
+      await articleApi.create(form.value)
+      notify.success('Article created')
+      clearDraft()
+    }
+    router.push('/admin/articles')
+  } catch (e) {
+    notify.error(e.message)
+  } finally {
+    saving.value = false
+  }
+}
 
 onMounted(() => { fetchCategories(); fetchArticle(); fetchVersions() })
 </script>

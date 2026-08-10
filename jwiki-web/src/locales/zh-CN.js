@@ -140,6 +140,26 @@ export default {
     allFieldsRequired: '所有字段为必填项',
     oldPasswordWrong: '当前密码错误',
   },
+  tag: {
+    tags: '标签',
+    newTag: '新建标签',
+    editTag: '编辑标签',
+    name: '名称',
+    namePlaceholder: '标签名称',
+    articleCount: '文章数',
+    noTags: '暂无标签',
+    createFirst: '创建您的第一个标签。',
+    nameRequired: '标签名称不能为空',
+    selectTags: '选择标签',
+    tagCloud: '标签云',
+  },
+  toc: {
+    title: '目录',
+    empty: '未找到标题。',
+  },
+  breadcrumb: {
+    home: '首页',
+  },
   error: {
     notFound: '页面不存在',
     backHome: '返回首页',

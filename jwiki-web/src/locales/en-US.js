@@ -140,6 +140,26 @@ export default {
     allFieldsRequired: 'All fields are required',
     oldPasswordWrong: 'Old password is incorrect',
   },
+  tag: {
+    tags: 'Tags',
+    newTag: 'New Tag',
+    editTag: 'Edit Tag',
+    name: 'Name',
+    namePlaceholder: 'Tag name',
+    articleCount: 'Articles',
+    noTags: 'No tags',
+    createFirst: 'Create your first tag.',
+    nameRequired: 'Tag name is required',
+    selectTags: 'Select tags',
+    tagCloud: 'Tag Cloud',
+  },
+  toc: {
+    title: 'Table of Contents',
+    empty: 'No headings found.',
+  },
+  breadcrumb: {
+    home: 'Home',
+  },
   error: {
     notFound: 'Page not found',
     backHome: 'Back to Home',

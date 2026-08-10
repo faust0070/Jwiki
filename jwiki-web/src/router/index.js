@@ -25,6 +25,11 @@ const routes = [
     component: () => import('@/views/article/ArticleDetail.vue'),
   },
   {
+    path: '/category/:id',
+    name: 'categoryArticles',
+    component: () => import('@/views/category/CategoryArticles.vue'),
+  },
+  {
     path: '/admin',
     component: () => import('@/views/layout/MainLayout.vue'),
     meta: { requiresAuth: true },
@@ -52,6 +57,12 @@ const routes = [
         path: 'categories',
         name: 'categoryManage',
         component: () => import('@/views/category/CategoryManage.vue'),
+        meta: { roles: ['EDITOR', 'ADMIN'] },
+      },
+      {
+        path: 'tags',
+        name: 'tagManage',
+        component: () => import('@/views/tag/TagManage.vue'),
         meta: { roles: ['EDITOR', 'ADMIN'] },
       },
       {

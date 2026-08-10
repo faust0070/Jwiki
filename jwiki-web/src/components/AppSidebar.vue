@@ -36,7 +36,7 @@ import { useRoute } from 'vue-router'
 import { useAppStore } from '@/stores/app'
 import { useUserStore } from '@/stores/user'
 import { useI18n } from 'vue-i18n'
-import { PhArticle, PhTreeStructure, PhUsers, PhCaretLeft, PhCaretRight, PhUser } from '@phosphor-icons/vue'
+import { PhArticle, PhTreeStructure, PhTag, PhUsers, PhCaretLeft, PhCaretRight, PhUser } from '@phosphor-icons/vue'
 
 const route = useRoute()
 const appStore = useAppStore()
@@ -48,6 +48,7 @@ const collapsed = computed(() => appStore.sidebarCollapsed)
 const allItems = [
   { path: '/admin/articles', label: t('article.articles'), icon: PhArticle, roles: ['EDITOR', 'ADMIN'] },
   { path: '/admin/categories', label: t('category.categories'), icon: PhTreeStructure, roles: ['EDITOR', 'ADMIN'] },
+  { path: '/admin/tags', label: t('tag.tags'), icon: PhTag, roles: ['EDITOR', 'ADMIN'] },
   { path: '/admin/users', label: t('user.users'), icon: PhUsers, roles: ['ADMIN'] },
   { path: '/admin/profile', label: t('common.profile'), icon: PhUser, roles: ['READER', 'EDITOR', 'ADMIN'] },
 ]
