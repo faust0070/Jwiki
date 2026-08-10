@@ -1,5 +1,7 @@
 # JWIKI
-
+这是一个AI拉的屎，全程使用傻逼deepseekv4pro1m +opencode谁爱用谁用吧，尼玛异常处理都不会
+上下文到1/4的时候感觉还不如kimi2.1
+#
 基于 Spring Boot + Vue 3 的全栈 Wiki 知识库系统。
 
 ## 技术栈
