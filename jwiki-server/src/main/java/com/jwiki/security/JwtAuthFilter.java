@@ -31,7 +31,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             try {
                 if (!jwtUtils.isTokenExpired(token)) {
                     Claims claims = jwtUtils.parseToken(token);
-                    UserContext.setUserId(claims.get("userId", Long.class));
+                    Object userIdObj = claims.get("userId");
+                    if (userIdObj instanceof Number) {
+                        UserContext.setUserId(((Number) userIdObj).longValue());
+                    }
                     UserContext.setUsername(claims.get("username", String.class));
                     UserContext.setRole(claims.get("role", String.class));
                 }

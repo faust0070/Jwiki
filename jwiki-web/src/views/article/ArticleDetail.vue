@@ -3,7 +3,7 @@
     <article>
       <div class="mb-8">
         <div class="flex items-center gap-2 text-sm text-muted dark:text-white/50 mb-3">
-          <router-link to="/" class="hover:text-text-primary dark:hover:text-white">Home</router-link>
+          <router-link to="/" class="hover:text-text-primary dark:hover:text-white">{{ $t('article.breadcrumbHome') }}</router-link>
           <span>/</span>
           <span v-if="article.categoryName">{{ article.categoryName }}</span>
         </div>
@@ -11,18 +11,13 @@
         <div class="flex items-center gap-4 text-sm text-muted dark:text-white/50">
           <span>{{ article.authorName }}</span>
           <span>{{ formatDate(article.createTime) }}</span>
-          <span class="flex items-center gap-1">
-            <PhEye :size="14" />
-            {{ article.viewCount }}
-          </span>
-          <span v-if="article.categoryName" class="text-xs px-2 py-0.5 bg-gray-100 dark:bg-white/10 rounded-full">
-            {{ article.categoryName }}
-          </span>
+          <span class="flex items-center gap-1"><PhEye :size="14" />{{ article.viewCount }}</span>
+          <span v-if="article.categoryName" class="text-xs px-2 py-0.5 bg-gray-100 dark:bg-white/10 rounded-full">{{ article.categoryName }}</span>
         </div>
       </div>
       <div class="border-t border-border dark:border-white/10 pt-8">
         <MarkdownRenderer v-if="article.content" :content="article.content" />
-        <EmptyState v-else title="No content" description="This article has no content." />
+        <EmptyState v-else :title="$t('article.noContent')" :description="$t('article.noContentHint')" />
       </div>
     </article>
   </div>
@@ -39,17 +34,7 @@ import { PhEye } from '@phosphor-icons/vue'
 const route = useRoute()
 const article = ref({})
 
-function formatDate(dateStr) {
-  if (!dateStr) return ''
-  return dateStr.substring(0, 10)
-}
+function formatDate(dateStr) { return dateStr ? dateStr.substring(0, 10) : '' }
 
-onMounted(async () => {
-  try {
-    const res = await articleApi.getById(route.params.id)
-    article.value = res.data
-  } catch {
-    article.value = {}
-  }
-})
+onMounted(async () => { try { const res = await articleApi.getById(route.params.id); article.value = res.data } catch { article.value = {} } })
 </script>

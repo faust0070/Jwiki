@@ -3,10 +3,13 @@
     <div class="flex items-center gap-4">
       <router-link to="/" class="flex items-center gap-2 text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors">
         <PhHouse :size="16" weight="duotone" />
-        <span>Home</span>
+        <span>{{ $t('common.home') }}</span>
       </router-link>
     </div>
     <div class="flex items-center gap-3">
+      <button class="text-xs text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors font-medium" @click="appStore.toggleLocale">
+        {{ appStore.locale === 'zh-CN' ? 'EN' : '中' }}
+      </button>
       <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors" @click="appStore.toggleTheme">
         <PhSun v-if="appStore.theme === 'dark'" :size="16" />
         <PhMoon v-else :size="16" />
@@ -18,7 +21,7 @@
         <span class="text-muted dark:text-white/50 group-hover:text-text-primary dark:group-hover:text-white hidden sm:inline">{{ userStore.userInfo?.nickname }}</span>
       </router-link>
       <span class="tag" :class="roleTagClass">{{ userStore.role }}</span>
-      <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors" @click="handleLogout">Sign out</button>
+      <button class="text-sm text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors" @click="handleLogout">{{ $t('common.signOut') }}</button>
     </div>
   </header>
 </template>
@@ -28,7 +31,7 @@ import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/user'
 import { useAppStore } from '@/stores/app'
-import { PhHouse, PhSun, PhMoon, PhPlus } from '@phosphor-icons/vue'
+import { PhHouse, PhSun, PhMoon } from '@phosphor-icons/vue'
 
 const router = useRouter()
 const userStore = useUserStore()

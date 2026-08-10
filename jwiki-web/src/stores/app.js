@@ -1,9 +1,19 @@
 import { defineStore } from 'pinia'
 import { ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 export const useAppStore = defineStore('app', () => {
   const sidebarCollapsed = ref(false)
   const theme = ref('light')
+  const locale = ref(localStorage.getItem('jwiki-locale') || 'zh-CN')
+
+  let i18nInstance = null
+  function getI18n() {
+    if (!i18nInstance) {
+      try { i18nInstance = useI18n() } catch { i18nInstance = { locale: ref('zh-CN') } }
+    }
+    return i18nInstance
+  }
 
   function toggleSidebar() {
     sidebarCollapsed.value = !sidebarCollapsed.value
@@ -29,5 +39,18 @@ export const useAppStore = defineStore('app', () => {
     document.documentElement.classList.toggle('dark', theme.value === 'dark')
   }
 
-  return { sidebarCollapsed, theme, toggleSidebar, initTheme, toggleTheme }
+  function setLocale(loc) {
+    locale.value = loc
+    localStorage.setItem('jwiki-locale', loc)
+    const i18n = getI18n()
+    if (i18n && i18n.locale) {
+      i18n.locale.value = loc
+    }
+  }
+
+  function toggleLocale() {
+    setLocale(locale.value === 'zh-CN' ? 'en-US' : 'zh-CN')
+  }
+
+  return { sidebarCollapsed, theme, locale, toggleSidebar, initTheme, toggleTheme, setLocale, toggleLocale }
 })

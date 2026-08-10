@@ -14,6 +14,7 @@ import com.jwiki.mapper.ArticleMapper;
 import com.jwiki.mapper.CategoryMapper;
 import com.jwiki.mapper.UserMapper;
 import com.jwiki.security.UserContext;
+import com.jwiki.common.BusinessException;
 import com.jwiki.service.ArticleService;
 import com.jwiki.service.ArticleVersionService;
 import org.springframework.stereotype.Service;
@@ -58,7 +59,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     public Article getDetail(Long id) {
         Article article = this.getById(id);
         if (article == null) {
-            throw new RuntimeException("Article not found");
+            throw new BusinessException("Article not found");
         }
         this.update(new LambdaUpdateWrapper<Article>()
                 .setSql("view_count = view_count + 1")
@@ -70,14 +71,19 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
 
     @Override
     public void saveArticle(ArticleSaveDTO dto) {
+        Long userId = UserContext.getUserId();
+        if (userId == null) {
+            throw BusinessException.unauthorized("Not logged in");
+        }
         Article article = new Article();
         article.setTitle(dto.getTitle());
         article.setContent(dto.getContent());
         article.setSummary(dto.getSummary());
         article.setCategoryId(dto.getCategoryId());
-        article.setAuthorId(UserContext.getUserId());
+        article.setAuthorId(userId);
         article.setStatus(StrUtil.isBlank(dto.getStatus()) ? "DRAFT" : dto.getStatus());
         article.setViewCount(0);
+        article.setIsDelete(0);
         this.save(article);
     }
 
@@ -85,7 +91,7 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     public void updateArticle(Long id, ArticleSaveDTO dto) {
         Article article = this.getById(id);
         if (article == null) {
-            throw new RuntimeException("Article not found");
+            throw new BusinessException("Article not found");
         }
         versionService.saveVersion(id, UserContext.getUserId());
         article.setTitle(dto.getTitle());

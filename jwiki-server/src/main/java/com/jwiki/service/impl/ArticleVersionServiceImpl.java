@@ -2,6 +2,7 @@ package com.jwiki.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.jwiki.common.BusinessException;
 import com.jwiki.entity.Article;
 import com.jwiki.entity.ArticleVersion;
 import com.jwiki.mapper.ArticleMapper;

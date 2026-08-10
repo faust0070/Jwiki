@@ -65,4 +65,4 @@ CREATE TABLE article_version (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 INSERT INTO user (username, password, nickname, role) VALUES
-('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', 'Admin', 'ADMIN');
+('admin', '$2a$10$205yyKJErDYcyburxXQkxORMgLmSSuiQd/eN4If4vOgZVNmwXSdQ.', 'Admin', 'ADMIN');

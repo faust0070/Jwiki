@@ -27,9 +27,6 @@ public class ArticleController {
 
     @GetMapping
     public Result<Page<Article>> list(ArticleQueryDTO dto) {
-        if (dto.getStatus() == null) {
-            dto.setStatus("PUBLISHED");
-        }
         return Result.success(articleService.pageQuery(dto));
     }
 

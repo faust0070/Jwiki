@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.jwiki.entity.User;
+import com.jwiki.common.BusinessException;
 import com.jwiki.mapper.UserMapper;
 import com.jwiki.security.JwtUtils;
 import com.jwiki.service.UserService;
@@ -25,13 +26,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public String login(String username, String password) {
         User user = this.getOne(new LambdaQueryWrapper<User>().eq(User::getUsername, username));
         if (user == null) {
-            throw new RuntimeException("Bad username or password");
+            throw new BusinessException("Bad username or password");
         }
         if (user.getStatus() != null && user.getStatus() == 0) {
-            throw new RuntimeException("Account disabled");
+            throw new BusinessException("Account disabled");
         }
         if (!passwordEncoder.matches(password, user.getPassword())) {
-            throw new RuntimeException("Bad username or password");
+            throw new BusinessException("Bad username or password");
         }
         return jwtUtils.generateToken(user.getId(), user.getUsername(), user.getRole());
     }
@@ -40,7 +41,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void register(String username, String password, String nickname, String email) {
         long count = this.count(new LambdaQueryWrapper<User>().eq(User::getUsername, username));
         if (count > 0) {
-            throw new RuntimeException("Username already exists");
+            throw new BusinessException("Username already exists");
         }
         User user = new User();
         user.setUsername(username);
@@ -49,6 +50,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setEmail(email);
         user.setRole("READER");
         user.setStatus(1);
+        user.setIsDelete(0);
         this.save(user);
     }
 
@@ -79,7 +81,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void updateUser(Long id, String nickname, String email, String role) {
         User user = this.getById(id);
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new BusinessException("User not found");
         }
         if (StrUtil.isNotBlank(nickname)) {
             user.setNickname(nickname);
@@ -97,7 +99,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void updateProfile(Long id, String nickname, String email, String avatar) {
         User user = this.getById(id);
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new BusinessException("User not found");
         }
         if (StrUtil.isNotBlank(nickname)) {
             user.setNickname(nickname);
@@ -115,13 +117,13 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     public void changePassword(Long id, String oldPassword, String newPassword) {
         User user = this.getById(id);
         if (user == null) {
-            throw new RuntimeException("User not found");
+            throw new BusinessException("User not found");
         }
         if (StrUtil.isBlank(oldPassword) || StrUtil.isBlank(newPassword)) {
-            throw new RuntimeException("Password is required");
+            throw new BusinessException("Password is required");
         }
         if (!passwordEncoder.matches(oldPassword, user.getPassword())) {
-            throw new RuntimeException("Old password is incorrect");
+            throw new BusinessException("Old password is incorrect");
         }
         user.setPassword(passwordEncoder.encode(newPassword));
         this.updateById(user);

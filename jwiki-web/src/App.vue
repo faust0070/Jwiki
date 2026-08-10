@@ -6,6 +6,7 @@
           <component :is="Component" :key="route.fullPath" />
         </transition>
       </router-view>
+      <AppToast />
     </div>
   </div>
 </template>
@@ -13,6 +14,7 @@
 <script setup>
 import { computed, onMounted } from 'vue'
 import { useAppStore } from '@/stores/app'
+import AppToast from '@/components/AppToast.vue'
 
 const appStore = useAppStore()
 const isDark = computed(() => appStore.theme === 'dark')
