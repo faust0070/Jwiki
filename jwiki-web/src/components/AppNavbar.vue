@@ -45,8 +45,10 @@ const roleTagClass = computed(() => {
   }
 })
 
-function handleLogout() {
-  userStore.logout()
-  router.push('/')
+async function handleLogout() {
+  try {
+    await userStore.logout()
+  } catch {}
+  router.replace('/login')
 }
 </script>

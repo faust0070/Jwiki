@@ -10,7 +10,9 @@ import com.jwiki.dto.ArticleSaveDTO;
 import com.jwiki.entity.Article;
 import com.jwiki.entity.Category;
 import com.jwiki.entity.User;
+import com.jwiki.entity.ArticleTag;
 import com.jwiki.mapper.ArticleMapper;
+import com.jwiki.mapper.ArticleTagMapper;
 import com.jwiki.mapper.CategoryMapper;
 import com.jwiki.mapper.UserMapper;
 import com.jwiki.security.UserContext;
@@ -20,6 +22,7 @@ import com.jwiki.service.ArticleVersionService;
 import com.jwiki.service.TagService;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -30,13 +33,16 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
     private final UserMapper userMapper;
     private final ArticleVersionService versionService;
     private final TagService tagService;
+    private final ArticleTagMapper articleTagMapper;
 
     public ArticleServiceImpl(CategoryMapper categoryMapper, UserMapper userMapper,
-                               ArticleVersionService versionService, TagService tagService) {
+                               ArticleVersionService versionService, TagService tagService,
+                               ArticleTagMapper articleTagMapper) {
         this.categoryMapper = categoryMapper;
         this.userMapper = userMapper;
         this.versionService = versionService;
         this.tagService = tagService;
+        this.articleTagMapper = articleTagMapper;
     }
 
     @Override
@@ -48,6 +54,20 @@ public class ArticleServiceImpl extends ServiceImpl<ArticleMapper, Article> impl
         }
         if (dto.getCategoryId() != null) {
             wrapper.eq(Article::getCategoryId, dto.getCategoryId());
+        }
+        if (dto.getTagId() != null) {
+            // 查询该标签关联的所有文章ID
+            LambdaQueryWrapper<ArticleTag> tagWrapper = new LambdaQueryWrapper<>();
+            tagWrapper.eq(ArticleTag::getTagId, dto.getTagId());
+            List<ArticleTag> articleTags = articleTagMapper.selectList(tagWrapper);
+            List<Long> articleIds = articleTags.stream()
+                    .map(ArticleTag::getArticleId)
+                    .collect(Collectors.toList());
+            if (articleIds.isEmpty()) {
+                // 没有文章关联该标签，返回空结果
+                return new Page<>(dto.getPageNum(), dto.getPageSize());
+            }
+            wrapper.in(Article::getId, articleIds);
         }
         if (StrUtil.isNotBlank(dto.getStatus())) {
             wrapper.eq(Article::getStatus, dto.getStatus());

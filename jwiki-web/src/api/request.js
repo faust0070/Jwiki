@@ -63,8 +63,11 @@ request.interceptors.response.use(
 
     if (status === 401) {
       const userStore = useUserStore()
-      userStore.logout()
-      router.push('/login')
+      // 避免重复跳转：如果已经在跳转或当前已经是登录页，不再 push
+      if (userStore.token || window.location.pathname !== '/login') {
+        userStore.logout()
+        router.push('/login')
+      }
       return Promise.reject(new Error('Login expired, please sign in again'))
     }
 

@@ -54,7 +54,7 @@ const article = ref({})
 const breadcrumbItems = computed(() => {
   const items = []
   if (article.value.categoryName) {
-    items.push({ label: article.value.categoryName, to: `/?categoryId=${article.value.categoryId}` })
+    items.push({ label: article.value.categoryName, to: `/category/${article.value.categoryId}` })
   }
   items.push({ label: article.value.title || '' })
   return items

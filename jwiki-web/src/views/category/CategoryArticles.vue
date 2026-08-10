@@ -35,29 +35,34 @@ import Breadcrumb from '@/components/Breadcrumb.vue'
 const route = useRoute()
 const articles = ref([])
 const categoryName = ref('')
+const breadcrumbPath = ref([])
 const pageNum = ref(1)
 const pageSize = ref(9)
 const total = ref(0)
 const loading = ref(false)
 
-const breadcrumbItems = computed(() => [
-  { label: categoryName.value }
-])
+const breadcrumbItems = computed(() => {
+  const items = [{ label: '首页', to: '/' }]
+  for (const cat of breadcrumbPath.value) {
+    items.push({ label: cat.name, to: `/category/${cat.id}` })
+  }
+  return items
+})
 
 async function fetchArticles() {
   loading.value = true
   try {
     const categoryId = route.params.id
-    const res = await articleApi.getList({ 
-      categoryId, 
-      pageNum: pageNum.value, 
-      pageSize: pageSize.value, 
-      status: 'PUBLISHED' 
+    const res = await articleApi.getList({
+      categoryId,
+      pageNum: pageNum.value,
+      pageSize: pageSize.value,
+      status: 'PUBLISHED'
     })
     articles.value = res.data.records || []
     total.value = res.data.total || 0
-  } finally { 
-    loading.value = false 
+  } finally {
+    loading.value = false
   }
 }
 
@@ -65,17 +70,20 @@ async function fetchCategoryName() {
   try {
     const res = await categoryApi.getTree()
     const categoryId = Number(route.params.id)
-    const findCategory = (tree, id) => {
+    const findCategoryPath = (tree, id, path = []) => {
       for (const node of tree) {
-        if (node.id === id) return node.name
+        const currentPath = [...path, { id: node.id, name: node.name }]
+        if (node.id === id) return currentPath
         if (node.children) {
-          const found = findCategory(node.children, id)
+          const found = findCategoryPath(node.children, id, currentPath)
           if (found) return found
         }
       }
       return null
     }
-    categoryName.value = findCategory(res.data || [], categoryId) || 'Category'
+    const path = findCategoryPath(res.data || [], categoryId) || []
+    breadcrumbPath.value = path
+    categoryName.value = path.length > 0 ? path[path.length - 1].name : 'Category'
   } catch {
     categoryName.value = 'Category'
   }

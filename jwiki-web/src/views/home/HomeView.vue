@@ -63,6 +63,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
+import { useRoute } from 'vue-router'
 import { articleApi } from '@/api/article'
 import { categoryApi } from '@/api/category'
 import { useUserStore } from '@/stores/user'
@@ -71,6 +72,7 @@ import AppNavbar from '@/components/AppNavbar.vue'
 import ArticleCard from '@/components/ArticleCard.vue'
 import { PhMagnifyingGlass, PhFlame, PhClock } from '@phosphor-icons/vue'
 
+const route = useRoute()
 const userStore = useUserStore()
 
 const articles = ref([])
@@ -85,7 +87,8 @@ const loading = ref(false)
 async function fetchArticles() {
   loading.value = true
   try {
-    const res = await articleApi.getList({ keyword: keyword.value || undefined, pageNum: pageNum.value, pageSize: pageSize.value, status: 'PUBLISHED' })
+    const tagId = route.query.tagId ? parseInt(route.query.tagId) : undefined
+    const res = await articleApi.getList({ keyword: keyword.value || undefined, tagId, pageNum: pageNum.value, pageSize: pageSize.value, status: 'PUBLISHED' })
     articles.value = res.data.records || []
     total.value = res.data.total || 0
   } finally { loading.value = false }

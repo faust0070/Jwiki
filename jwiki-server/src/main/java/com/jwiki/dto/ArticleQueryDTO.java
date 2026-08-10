@@ -9,6 +9,8 @@ public class ArticleQueryDTO {
 
     private Long categoryId;
 
+    private Long tagId;
+
     private String status;
 
     private Integer pageNum = 1;

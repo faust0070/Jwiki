@@ -54,8 +54,10 @@ async function handleLogin() {
       error.value = 'Failed to load user info, please try again'
       return
     }
+    // 忽略 /admin/profile 的重定向，登录后默认跳首页
     const redirect = route.query.redirect
-    router.push(redirect || '/')
+    const finalRedirect = (redirect && redirect !== '/admin/profile') ? redirect : '/'
+    router.push(finalRedirect)
   } catch (e) { error.value = e.message } finally { loading.value = false }
 }
 </script>

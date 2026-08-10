@@ -11,8 +11,10 @@ export function useAutoSave(form, articleIdGetter = null) {
   const hasDraft = ref(false)
   const lastSaved = ref(null)
   let saveTimer = null
+  let throttleTimer = null
+  let prevKey = storageKey.value
 
-  // Save to localStorage
+  // Save to localStorage (throttled when called from watch)
   function saveDraft() {
     if (!form.value.title && !form.value.content) {
       clearDraft()
@@ -31,6 +33,13 @@ export function useAutoSave(form, articleIdGetter = null) {
     } catch (e) {
       console.error('Failed to save draft:', e)
     }
+  }
+
+  // Throttled save for watch handler (max once per 5 seconds)
+  function throttledSave() {
+    if (throttleTimer) return
+    saveDraft()
+    throttleTimer = setTimeout(() => { throttleTimer = null }, 5000)
   }
 
   // Load from localStorage
@@ -105,10 +114,18 @@ export function useAutoSave(form, articleIdGetter = null) {
     }
   }
 
-  // Watch for form changes and save immediately
+  // Watch for form changes and save (throttled)
   watch(form, () => {
-    saveDraft()
+    throttledSave()
   }, { deep: true })
+
+  // Watch for storageKey changes and clean up old key
+  watch(storageKey, (newKey, oldKey) => {
+    if (newKey !== oldKey) {
+      try { localStorage.removeItem(oldKey) } catch {}
+      prevKey = newKey
+    }
+  })
 
   onMounted(() => {
     checkDraft()
@@ -117,6 +134,7 @@ export function useAutoSave(form, articleIdGetter = null) {
 
   onUnmounted(() => {
     stopAutoSave()
+    if (throttleTimer) { clearTimeout(throttleTimer); throttleTimer = null }
   })
 
   return {

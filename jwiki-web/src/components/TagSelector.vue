@@ -1,5 +1,5 @@
 <template>
-  <div class="relative">
+  <div ref="containerRef" class="relative">
     <label class="label">{{ $t('tag.selectTags') }}</label>
     <div class="input-field flex flex-wrap gap-1.5 min-h-[38px] cursor-pointer" @click="toggleDropdown">
       <span v-for="tag in selectedTags" :key="tag.id" class="inline-flex items-center gap-1 px-2 py-0.5 bg-gray-100 dark:bg-white/10 rounded text-xs text-text-primary dark:text-white">
@@ -19,7 +19,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { tagApi } from '@/api/tag'
 
 const props = defineProps({
@@ -29,6 +29,7 @@ const emit = defineEmits(['update:modelValue'])
 
 const allTags = ref([])
 const showDropdown = ref(false)
+const containerRef = ref(null)
 
 const selectedTags = computed(() => {
   return allTags.value.filter(t => props.modelValue.includes(t.id))
@@ -40,6 +41,12 @@ function isSelected(id) {
 
 function toggleDropdown() {
   showDropdown.value = !showDropdown.value
+}
+
+function handleClickOutside(event) {
+  if (containerRef.value && !containerRef.value.contains(event.target)) {
+    showDropdown.value = false
+  }
 }
 
 function toggleTag(tag) {
@@ -65,5 +72,12 @@ async function fetchTags() {
   } catch { allTags.value = [] }
 }
 
-onMounted(fetchTags)
+onMounted(() => {
+  fetchTags()
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 </script>
