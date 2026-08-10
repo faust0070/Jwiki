@@ -1,6 +1,11 @@
 <template>
   <div class="min-h-screen flex items-center justify-center bg-canvas dark:bg-[#0f0f0f] px-4 transition-colors">
     <div class="w-full max-w-sm">
+      <div class="flex justify-end mb-4">
+        <button class="text-xs text-muted dark:text-white/50 hover:text-text-primary dark:hover:text-white transition-colors font-medium" @click="appStore.toggleLocale">
+          {{ appStore.locale === 'zh-CN' ? 'EN' : '中' }}
+        </button>
+      </div>
       <div class="mb-8 text-center">
         <h1 class="text-2xl font-semibold tracking-tight mb-1 dark:text-white">{{ $t('auth.signUpTitle') }}</h1>
         <p class="text-sm text-muted dark:text-white/50">{{ $t('auth.signUpSubtitle') }}</p>
@@ -40,8 +45,10 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { authApi } from '@/api/auth'
+import { useAppStore } from '@/stores/app'
 
 const router = useRouter()
+const appStore = useAppStore()
 
 const form = ref({ username: '', password: '', nickname: '', email: '' })
 const error = ref('')

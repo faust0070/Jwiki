@@ -89,17 +89,26 @@ async function fetchArticles() {
   try {
     const tagId = route.query.tagId ? parseInt(route.query.tagId) : undefined
     const res = await articleApi.getList({ keyword: keyword.value || undefined, tagId, pageNum: pageNum.value, pageSize: pageSize.value, status: 'PUBLISHED' })
-    articles.value = res.data.records || []
-    total.value = res.data.total || 0
+    console.log('fetchArticles response:', res)
+    articles.value = res.data?.records || []
+    total.value = res.data?.total || 0
+    console.log('articles:', articles.value, 'total:', total.value)
+  } catch (error) {
+    console.error('fetchArticles error:', error)
   } finally { loading.value = false }
 }
 
 async function fetchHot() {
   try {
     const res = await articleApi.getList({ status: 'PUBLISHED', pageNum: 1, pageSize: 6 })
+    console.log('fetchHot response:', res)
     const all = res.data?.records || []
     hotArticles.value = all.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0)).slice(0, 3)
-  } catch { hotArticles.value = [] }
+    console.log('hotArticles:', hotArticles.value)
+  } catch (error) {
+    console.error('fetchHot error:', error)
+    hotArticles.value = []
+  }
 }
 
 async function fetchCategories() {
