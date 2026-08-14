@@ -3,8 +3,11 @@ import { useUserStore } from '@/store/user'
 import { ElMessage } from 'element-plus'
 import router from '@/router'
 
+const isElectron = window.location.protocol === 'file:'
+const API_HOST = window.__Jwiki_API_URL__ || 'http://localhost:8080'
+
 const request = axios.create({
-  baseURL: '/api',
+  baseURL: isElectron ? `${API_HOST}/api` : '/api',
   timeout: 30000
 })
 

@@ -1,4 +1,4 @@
-import { createRouter, createWebHistory } from 'vue-router'
+import { createRouter, createWebHistory, createWebHashHistory } from 'vue-router'
 import { useUserStore } from '@/store/user'
 
 const routes = [
@@ -36,8 +36,10 @@ const routes = [
   }
 ]
 
+const isElectron = window.location.protocol === 'file:'
+
 const router = createRouter({
-  history: createWebHistory(),
+  history: isElectron ? createWebHashHistory() : createWebHistory(),
   routes
 })
 
