@@ -98,5 +98,19 @@ CREATE TABLE wiki_attachment (
     INDEX idx_uploader_id (uploader_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+CREATE TABLE wiki_editor_application (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    user_id BIGINT NOT NULL,
+    reason TEXT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED',
+    reviewer_id BIGINT DEFAULT NULL,
+    review_comment VARCHAR(500),
+    is_delete TINYINT NOT NULL DEFAULT 0,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_user_id (user_id),
+    INDEX idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO wiki_user (username, password, nickname, email, role) VALUES
-('admin', '$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVKIUi', 'Administrator', 'admin@jwiki.com', 'ADMIN');
+('admin', '$2a$10$r0eOQ6cy79Jxs6DWV6Y9EO9CHxF2Xod9rzMGVF23t.EkyD5zgdpTm', 'Administrator', 'admin@jwiki.com', 'ADMIN');

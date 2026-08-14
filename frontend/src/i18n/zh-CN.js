@@ -10,7 +10,9 @@ export default {
     search: '搜索',
     logout: '退出登录',
     login: '登录',
-    register: '注册'
+    register: '注册',
+    applyEditor: '申请成为编辑',
+    editorApplications: '编辑申请审核'
   },
   common: {
     create: '创建',
@@ -115,5 +117,23 @@ export default {
     totalTags: '标签总数',
     recentArticles: '最近文章',
     welcome: '欢迎回来'
+  },
+  application: {
+    applyTitle: '申请成为编辑',
+    reviewTitle: '编辑申请审核',
+    reason: '申请理由',
+    reasonPlaceholder: '请说明您希望成为编辑的原因...',
+    submit: '提交申请',
+    status: '状态',
+    pending: '待审核',
+    approved: '已通过',
+    rejected: '已拒绝',
+    reviewComment: '审核意见',
+    reviewCommentPlaceholder: '请输入审核意见（可选）...',
+    applyTime: '申请时间',
+    approve: '通过',
+    reject: '拒绝',
+    alreadyEditor: '您已经是编辑或管理员',
+    myHistory: '我的申请记录'
   }
 }

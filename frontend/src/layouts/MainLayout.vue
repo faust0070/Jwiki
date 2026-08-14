@@ -29,6 +29,14 @@
           <el-icon><Paperclip /></el-icon>
           <span>{{ t('nav.attachments') }}</span>
         </router-link>
+        <router-link v-if="userStore.isAdmin" to="/editor-applications" class="nav-item" active-class="active">
+          <el-icon><Stamp /></el-icon>
+          <span>{{ t('nav.editorApplications') }}</span>
+        </router-link>
+        <router-link v-if="userStore.role === 'USER'" to="/apply-editor" class="nav-item" active-class="active">
+          <el-icon><Edit /></el-icon>
+          <span>{{ t('nav.applyEditor') }}</span>
+        </router-link>
       </nav>
     </aside>
 

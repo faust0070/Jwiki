@@ -10,7 +10,9 @@ export default {
     search: 'Search',
     logout: 'Logout',
     login: 'Login',
-    register: 'Register'
+    register: 'Register',
+    applyEditor: 'Apply Editor',
+    editorApplications: 'Editor Applications'
   },
   common: {
     create: 'Create',
@@ -115,5 +117,23 @@ export default {
     totalTags: 'Total Tags',
     recentArticles: 'Recent Articles',
     welcome: 'Welcome back'
+  },
+  application: {
+    applyTitle: 'Apply to Become Editor',
+    reviewTitle: 'Editor Applications Review',
+    reason: 'Reason',
+    reasonPlaceholder: 'Please explain why you want to become an editor...',
+    submit: 'Submit Application',
+    status: 'Status',
+    pending: 'Pending',
+    approved: 'Approved',
+    rejected: 'Rejected',
+    reviewComment: 'Review Comment',
+    reviewCommentPlaceholder: 'Enter review comment (optional)...',
+    applyTime: 'Apply Time',
+    approve: 'Approve',
+    reject: 'Reject',
+    alreadyEditor: 'You are already an editor or admin',
+    myHistory: 'My Application History'
   }
 }

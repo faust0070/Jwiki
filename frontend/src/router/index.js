@@ -29,7 +29,9 @@ const routes = [
       { path: 'users', name: 'Users', component: () => import('@/views/user/Index.vue'), meta: { roles: ['ADMIN'] } },
       { path: 'profile', name: 'Profile', component: () => import('@/views/profile/Index.vue') },
       { path: 'attachments', name: 'Attachments', component: () => import('@/views/attachment/Index.vue'), meta: { roles: ['ADMIN', 'EDITOR'] } },
-      { path: 'search', name: 'Search', component: () => import('@/views/search/Index.vue') }
+      { path: 'search', name: 'Search', component: () => import('@/views/search/Index.vue') },
+      { path: 'apply-editor', name: 'ApplyEditor', component: () => import('@/views/application/Apply.vue') },
+      { path: 'editor-applications', name: 'EditorApplications', component: () => import('@/views/application/Review.vue'), meta: { roles: ['ADMIN'] } }
     ]
   }
 ]
