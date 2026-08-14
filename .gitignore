@@ -22,6 +22,9 @@ frontend/dist/
 frontend/.env.local
 frontend/.env.*.local
 
+# Electron
+frontend/release/
+
 # OS
 .DS_Store
 Thumbs.db

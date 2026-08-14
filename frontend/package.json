@@ -3,25 +3,60 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "main": "electron/main.js",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "electron:dev": "vite build && electron .",
+    "electron:build": "vite build && electron-builder"
   },
   "dependencies": {
-    "vue": "^3.5.13",
-    "vue-router": "^4.5.0",
-    "pinia": "^3.0.2",
-    "vue-i18n": "^11.1.3",
-    "element-plus": "^2.9.7",
     "@element-plus/icons-vue": "^2.3.1",
     "axios": "^1.7.9",
+    "dayjs": "^1.11.13",
+    "element-plus": "^2.9.7",
     "md-editor-v3": "^5.4.5",
-    "dayjs": "^1.11.13"
+    "pinia": "^3.0.2",
+    "vue": "^3.5.13",
+    "vue-i18n": "^11.1.3",
+    "vue-router": "^4.5.0"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.3",
-    "vite": "^6.3.5",
-    "sass": "^1.86.3"
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8",
+    "sass": "^1.86.3",
+    "vite": "^6.3.5"
+  },
+  "build": {
+    "appId": "com.jwiki.app",
+    "productName": "Jwiki",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ],
+      "icon": "public/icon.ico",
+      "signAndEditExecutable": false
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "icon": "public/icon.icns"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "public/icon.png"
+    }
   }
 }
