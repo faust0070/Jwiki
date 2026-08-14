@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jwiki-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: jwiki-backend
+  template:
+    metadata:
+      labels:
+        app: jwiki-backend
+    spec:
+      containers:
+        - name: backend
+          image: jwiki-backend:latest
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: jwiki-config
+          volumeMounts:
+            - name: uploads
+              mountPath: /app/uploads
+          readinessProbe:
+            httpGet:
+              path: /doc.html
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+      volumes:
+        - name: uploads
+          persistentVolumeClaim:
+            claimName: jwiki-uploads-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jwiki-backend
+spec:
+  selector:
+    app: jwiki-backend
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jwiki-uploads-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi

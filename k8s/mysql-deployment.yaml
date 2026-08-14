@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jwiki-mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jwiki-mysql
+  template:
+    metadata:
+      labels:
+        app: jwiki-mysql
+    spec:
+      containers:
+        - name: mysql
+          image: mysql:8.0
+          ports:
+            - containerPort: 3306
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              value: "root"
+            - name: MYSQL_DATABASE
+              value: "jwiki"
+          volumeMounts:
+            - name: mysql-data
+              mountPath: /var/lib/mysql
+            - name: init-sql
+              mountPath: /docker-entrypoint-initdb.d
+      volumes:
+        - name: mysql-data
+          persistentVolumeClaim:
+            claimName: jwiki-mysql-pvc
+        - name: init-sql
+          configMap:
+            name: jwiki-init-sql
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jwiki-mysql
+spec:
+  selector:
+    app: jwiki-mysql
+  ports:
+    - port: 3306
+      targetPort: 3306
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: jwiki-mysql-pvc
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jwiki-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: jwiki-frontend
+  template:
+    metadata:
+      labels:
+        app: jwiki-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: jwiki-frontend:latest
+          ports:
+            - containerPort: 80
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jwiki-frontend
+spec:
+  selector:
+    app: jwiki-frontend
+  ports:
+    - port: 80
+      targetPort: 80

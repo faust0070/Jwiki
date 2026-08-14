@@ -1,0 +1,121 @@
+:root {
+  --jwiki-bg: #ffffff;
+  --jwiki-bg-secondary: #f5f5f5;
+  --jwiki-bg-tertiary: #ebebeb;
+  --jwiki-text: #1a1a1a;
+  --jwiki-text-secondary: #666666;
+  --jwiki-text-tertiary: #999999;
+  --jwiki-border: #e0e0e0;
+  --jwiki-primary: #000000;
+  --jwiki-primary-hover: #333333;
+  --jwiki-accent: #0055ff;
+  --jwiki-accent-hover: #0044cc;
+  --jwiki-danger: #e53e3e;
+  --jwiki-success: #38a169;
+  --jwiki-warning: #dd6b20;
+  --jwiki-sidebar-width: 240px;
+  --jwiki-navbar-height: 56px;
+  --jwiki-radius: 2px;
+  --jwiki-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  --jwiki-font: 'Inter', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --jwiki-font-mono: 'SF Mono', 'Fira Code', monospace;
+  --jwiki-spacing-xs: 4px;
+  --jwiki-spacing-sm: 8px;
+  --jwiki-spacing-md: 16px;
+  --jwiki-spacing-lg: 24px;
+  --jwiki-spacing-xl: 32px;
+  --jwiki-spacing-2xl: 48px;
+}
+
+html.dark {
+  --jwiki-bg: #111111;
+  --jwiki-bg-secondary: #1a1a1a;
+  --jwiki-bg-tertiary: #252525;
+  --jwiki-text: #f0f0f0;
+  --jwiki-text-secondary: #a0a0a0;
+  --jwiki-text-tertiary: #666666;
+  --jwiki-border: #333333;
+  --jwiki-primary: #ffffff;
+  --jwiki-primary-hover: #cccccc;
+  --jwiki-accent: #4d8eff;
+  --jwiki-accent-hover: #6ba1ff;
+  --jwiki-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body, #app {
+  height: 100%;
+  font-family: var(--jwiki-font);
+  background: var(--jwiki-bg);
+  color: var(--jwiki-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--jwiki-accent);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--jwiki-accent-hover);
+}
+
+.page-container {
+  padding: var(--jwiki-spacing-lg);
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--jwiki-spacing-lg);
+}
+
+.page-title {
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  line-height: 1.2;
+}
+
+.card {
+  background: var(--jwiki-bg);
+  border: 1px solid var(--jwiki-border);
+  border-radius: var(--jwiki-radius);
+  padding: var(--jwiki-spacing-lg);
+}
+
+.btn-primary {
+  background: var(--jwiki-primary) !important;
+  color: var(--jwiki-bg) !important;
+  border: none !important;
+  border-radius: var(--jwiki-radius) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.3px;
+}
+
+.btn-primary:hover {
+  background: var(--jwiki-primary-hover) !important;
+}
+
+.el-table {
+  --el-table-bg-color: var(--jwiki-bg) !important;
+  --el-table-tr-bg-color: var(--jwiki-bg) !important;
+  --el-table-header-bg-color: var(--jwiki-bg-secondary) !important;
+  --el-table-border-color: var(--jwiki-border) !important;
+  --el-table-text-color: var(--jwiki-text) !important;
+  --el-table-header-text-color: var(--jwiki-text) !important;
+}
+
+.el-input__wrapper {
+  border-radius: var(--jwiki-radius) !important;
+}
+
+.el-dialog {
+  border-radius: var(--jwiki-radius) !important;
+}
