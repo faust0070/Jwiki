@@ -195,8 +195,8 @@ npm run build
 # 构建后端镜像
 docker build -f docker/Dockerfile.backend -t jwiki-backend:latest backend/
 
-# 构建前端镜像
-docker build -f docker/Dockerfile.frontend -t jwiki-frontend:latest frontend/
+# 构建前端镜像（在仓库根目录执行）
+docker build -f docker/Dockerfile.frontend -t jwiki-frontend:latest .
 ```
 
 ## Kubernetes 部署
@@ -204,6 +204,7 @@ docker build -f docker/Dockerfile.frontend -t jwiki-frontend:latest frontend/
 ```bash
 # 应用所有配置
 kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/init-sql-configmap.yaml
 kubectl apply -f k8s/mysql-deployment.yaml
 kubectl apply -f k8s/backend-deployment.yaml
 kubectl apply -f k8s/frontend-deployment.yaml
